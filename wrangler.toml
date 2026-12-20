@@ -8,3 +8,4 @@ routes = [{ pattern = "panel.wangxin8782.cc.cd", custom_domain = true }]
 [[kv_namespaces]]
 binding = "KV"
 id = "be2b71f90e9b4449a9620375405ac593"
+# Trigger Workers Builds deployment
