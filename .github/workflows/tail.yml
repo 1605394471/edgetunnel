@@ -12,17 +12,15 @@ jobs:
         with:
           node-version: 22
       - run: npm install -g wrangler@4
-      - name: Run worker remotely
+      - name: Deploy alternate name for diagnosis
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          wrangler dev --remote --port 8787 --var ADMIN:diagnostic > dev.log 2>&1 &
-          DEV_PID=$!
-          sleep 25
-          curl -sS -i http://127.0.0.1:8787/admin || true
-          echo
+          sed -e 's/edgetunnel-panel/panel-diagnostic-8782/' -e '/^routes =/d' wrangler.toml > wrangler.test.toml
+          cat wrangler.test.toml
+          wrangler deploy -c wrangler.test.toml
           sleep 5
-          kill $DEV_PID || true
-          sleep 2
-          cat dev.log
+          curl -sS -i https://panel-diagnostic-8782.1605394471.workers.dev/admin || true
+          echo
+          curl -sS -i https://panel-diagnostic-8782.1605394471.workers.dev/login || true
