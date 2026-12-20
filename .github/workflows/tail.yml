@@ -12,15 +12,16 @@ jobs:
         with:
           node-version: 22
       - run: npm install -g wrangler@4
-      - name: Deploy alternate name for diagnosis
+      - name: Deploy to Pages for diagnosis
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          sed -e 's/edgetunnel-panel/panel-diagnostic-8782/' -e '/^routes =/d' wrangler.toml > wrangler.test.toml
-          cat wrangler.test.toml
-          wrangler deploy -c wrangler.test.toml
-          sleep 5
-          curl -sS -i https://panel-diagnostic-8782.1605394471.workers.dev/admin || true
+          mkdir -p pages-dist
+          cp _worker.js pages-dist/_worker.js
+          wrangler pages project create panel-diagnostic-pages --production-branch main || true
+          wrangler pages deploy pages-dist --project-name panel-diagnostic-pages --branch main
+          sleep 8
+          curl -sS -i https://panel-diagnostic-pages.pages.dev/admin || true
           echo
-          curl -sS -i https://panel-diagnostic-8782.1605394471.workers.dev/login || true
+          curl -sS -i https://panel-diagnostic-pages.pages.dev/login || true
