@@ -1,0 +1,29 @@
+name: Tail edgetunnel-panel
+
+on:
+  workflow_dispatch:
+
+jobs:
+  tail:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g wrangler@4
+      - name: Tail worker logs
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          wrangler tail edgetunnel-panel --format json > tail.log 2>&1 &
+          TAIL_PID=$!
+          sleep 10
+          curl -sS -i https://edgetunnel-panel.1605394471.workers.dev/admin || true
+          echo
+          curl -sS -i https://panel.wangxin8782.cc.cd/admin || true
+          echo
+          sleep 15
+          kill $TAIL_PID || true
+          sleep 2
+          cat tail.log
