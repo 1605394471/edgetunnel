@@ -12,26 +12,17 @@ jobs:
         with:
           node-version: 22
       - run: npm install -g wrangler@4
-      - name: Inspect worker file
+      - name: Run worker remotely
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          ls -lh _worker.js wrangler.toml
-          head -c 1500 _worker.js; echo
-          echo ---TAIL---
-          tail -c 1500 _worker.js; echo
-          echo ---COUNTS---
-          grep -c "export default" _worker.js || true
-          grep -c "addEventListener" _worker.js || true
-          grep -c "node:" _worker.js || true
-          grep -c "process\." _worker.js || true
-          grep -c "Buffer" _worker.js || true
-      - name: Run worker locally
-        run: |
-          wrangler dev --local --port 8787 --var ADMIN:diagnostic > dev.log 2>&1 &
+          wrangler dev --remote --port 8787 --var ADMIN:diagnostic > dev.log 2>&1 &
           DEV_PID=$!
-          sleep 20
+          sleep 25
           curl -sS -i http://127.0.0.1:8787/admin || true
           echo
-          sleep 3
+          sleep 5
           kill $DEV_PID || true
           sleep 2
           cat dev.log
